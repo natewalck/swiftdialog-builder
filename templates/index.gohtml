@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>swiftDialog Builder</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+    --bg: #f2f2f7;
+    --card: #fff;
+    --border: #d1d1d6;
+    --text: #1c1c1e;
+    --text2: #8e8e93;
+    --accent: #0a84ff;
+    --green: #34c759;
+    --red: #ff3b30;
+    --orange: #ff9f0a;
+    --input-bg: #fff;
+    --input-border: #c7c7cc;
+    --hover: rgba(0,0,0,.03);
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+    --card-border: rgba(0,0,0,.06);
+    --toggle-off: #e5e5ea;
+    --summary-hover: #fafafa;
+    --sep: var(--bg);
+    --header-bg: linear-gradient(135deg, #1c1c1e 0%, #2c2c2e 100%);
+    --header-badge: rgba(255,255,255,.15);
+    --cmd-bg: #1c1c1e;
+    --cmd-border: #38383a;
+    --cmd-text: #e5e5ea;
+    --cmd-btn-bg: #48484a;
+    --res-ok-bg: rgba(52,199,89,.2);
+    --res-err-bg: rgba(255,59,48,.2);
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #000;
+        --card: #1c1c1e;
+        --border: #38383a;
+        --text: #f2f2f7;
+        --text2: #98989d;
+        --input-bg: #2c2c2e;
+        --input-border: #48484a;
+        --hover: rgba(255,255,255,.05);
+        --shadow: 0 1px 4px rgba(0,0,0,.3);
+        --card-border: rgba(255,255,255,.08);
+        --toggle-off: #48484a;
+        --summary-hover: #2c2c2e;
+        --sep: #2c2c2e;
+        --header-bg: linear-gradient(135deg, #1c1c1e 0%, #2c2c2e 100%);
+        --header-badge: rgba(255,255,255,.12);
+        --cmd-bg: #1c1c1e;
+        --cmd-border: #38383a;
+        --cmd-text: #e5e5ea;
+        --cmd-btn-bg: #48484a;
+        --res-ok-bg: rgba(52,199,89,.15);
+        --res-err-bg: rgba(255,59,48,.15);
+    }
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 0 0 8rem;
+}
+
+/* Header */
+.header {
+    background: var(--header-bg);
+    color: #fff;
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.header h1 { font-size: 1.3rem; font-weight: 600; }
+.header .ver {
+    font-size: .75rem;
+    background: var(--header-badge);
+    padding: .15rem .5rem;
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+/* Layout */
+.wrap { max-width: 900px; margin: 0 auto; padding: 1.5rem 1.5rem 0; }
+
+/* Cards */
+.card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--card-border);
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+}
+.card-title {
+    font-size: .7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--text2);
+    padding: 1.25rem 1.25rem .5rem;
+}
+
+/* Grid inside cards */
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+}
+
+/* Options */
+.opt {
+    padding: .6rem 1.25rem;
+    border-top: 1px solid var(--sep);
+}
+.opt:first-child { border-top: none; }
+.opt label.lbl {
+    display: block;
+    font-size: .75rem;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: .2rem;
+}
+.opt label.lbl code {
+    font-size: .65rem;
+    color: var(--text2);
+    font-weight: 400;
+    font-family: "SF Mono", ui-monospace, monospace;
+}
+.opt input[type="text"],
+.opt input[type="number"],
+.opt select {
+    width: 100%;
+    padding: .4rem .55rem;
+    border: 1px solid var(--input-border);
+    border-radius: 6px;
+    font-size: .85rem;
+    background: var(--input-bg);
+    color: var(--text);
+    transition: border-color .15s, box-shadow .15s;
+    font-family: inherit;
+}
+.opt input:focus, .opt select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,122,255,.12);
+}
+.opt select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' fill='none' stroke='%238e8e93' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .5rem center; padding-right: 1.5rem; }
+
+/* Bool toggle */
+.opt-bool {
+    padding: .5rem 1.25rem;
+    border-top: 1px solid var(--sep);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: background .1s;
+    gap: .75rem;
+}
+.opt-bool:hover { background: var(--hover); }
+.opt-bool:first-child { border-top: none; }
+.opt-bool .lbl-text {
+    font-size: .85rem;
+    font-weight: 400;
+    flex: 1;
+}
+.opt-bool code {
+    font-size: .62rem;
+    color: var(--text2);
+    font-family: "SF Mono", ui-monospace, monospace;
+}
+.opt-bool input { display: none; }
+.toggle {
+    position: relative;
+    width: 42px; height: 24px;
+    background: var(--toggle-off);
+    border-radius: 12px;
+    transition: background .2s;
+    flex-shrink: 0;
+}
+.toggle::after {
+    content: '';
+    position: absolute;
+    width: 20px; height: 20px;
+    background: #fff;
+    border-radius: 50%;
+    top: 2px; left: 2px;
+    transition: transform .2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,.2);
+}
+input:checked + .toggle { background: var(--green); }
+input:checked + .toggle::after { transform: translateX(18px); }
+
+/* Multi-value */
+.opt-multi {
+    grid-column: 1 / -1;
+    padding: .6rem 1.25rem;
+    border-top: 1px solid var(--sep);
+}
+.opt-multi label.lbl { margin-bottom: .35rem; }
+.multi-entry {
+    display: flex;
+    gap: .35rem;
+    margin-bottom: .35rem;
+}
+.multi-entry input {
+    flex: 1;
+    padding: .4rem .55rem;
+    border: 1px solid var(--input-border);
+    border-radius: 6px;
+    font-size: .85rem;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--input-bg);
+}
+.multi-entry input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,122,255,.12);
+}
+.remove-btn {
+    width: 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center;
+    background: none; border: 1px solid var(--input-border);
+    border-radius: 6px; color: var(--red);
+    cursor: pointer; font-size: .85rem; flex-shrink: 0;
+    transition: all .15s;
+}
+.remove-btn:hover { background: var(--red); color: #fff; border-color: var(--red); }
+.add-btn {
+    display: inline-flex; align-items: center; gap: .3rem;
+    background: none; border: none; color: var(--accent);
+    cursor: pointer; font-size: .8rem; font-weight: 500;
+    padding: .2rem 0;
+}
+.add-btn:hover { text-decoration: underline; }
+
+/* Sections (collapsible) */
+details.section { margin-bottom: .75rem; }
+details.section summary {
+    list-style: none;
+    cursor: pointer;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--card-border);
+    padding: .75rem 1.25rem;
+    font-size: .9rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    user-select: none;
+    transition: background .1s;
+}
+details.section summary:hover { background: var(--summary-hover); }
+details.section summary::-webkit-details-marker { display: none; }
+details.section summary::before {
+    content: '\25B8';
+    font-size: .7rem;
+    color: var(--text2);
+    transition: transform .2s;
+    display: inline-block;
+    width: 1rem;
+    text-align: center;
+}
+details[open].section summary::before { transform: rotate(90deg); }
+details[open].section summary {
+    border-radius: var(--radius) var(--radius) 0 0;
+    border-bottom: 1px solid var(--sep);
+}
+.section-body {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    box-shadow: var(--shadow);
+}
+.section-body .grid { }
+.badge {
+    display: none;
+    min-width: 18px; height: 18px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #fff;
+    font-size: .65rem;
+    font-weight: 600;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    margin-left: auto;
+}
+.badge.visible { display: inline-flex; }
+
+/* Command panel */
+.cmd-panel {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--cmd-bg);
+    z-index: 100;
+    box-shadow: 0 -4px 20px rgba(0,0,0,.25);
+}
+.cmd-top {
+    display: flex;
+    align-items: center;
+    padding: .5rem 1.5rem;
+    gap: .75rem;
+    border-bottom: 1px solid var(--cmd-border);
+}
+.cmd-label {
+    font-size: .7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: #98989d;
+}
+.cmd-actions {
+    display: flex;
+    gap: .4rem;
+    margin-left: auto;
+}
+.cmd-actions button {
+    padding: .35rem .9rem;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: .78rem;
+    cursor: pointer;
+    transition: opacity .15s;
+    font-family: inherit;
+}
+.cmd-actions button:hover { opacity: .85; }
+.cmd-actions button:disabled { opacity: .4; cursor: default; }
+#clearBtn { background: var(--cmd-btn-bg); color: #fff; }
+#copyBtn { background: var(--green); color: #fff; }
+#launchBtn { background: var(--accent); color: #fff; }
+
+.cmd-body {
+    padding: .6rem 1.5rem .8rem;
+    max-height: 140px;
+    overflow-y: auto;
+}
+.cmd-body pre {
+    font-family: "SF Mono", "Fira Code", ui-monospace, monospace;
+    font-size: .78rem;
+    color: var(--cmd-text);
+    white-space: pre-wrap;
+    word-break: break-all;
+    margin: 0;
+    line-height: 1.6;
+}
+.cmd-bin { color: var(--orange); }
+.cmd-flag { color: #64d2ff; }
+.cmd-val { color: var(--green); }
+
+/* Result */
+#resultArea {
+    padding: .6rem 1.5rem;
+    border-top: 1px solid var(--cmd-border);
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: .75rem;
+    color: var(--cmd-text);
+    white-space: pre-wrap;
+    max-height: 150px;
+    overflow-y: auto;
+}
+#resultArea .res-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: .3rem;
+}
+#resultArea .res-code {
+    font-weight: 600;
+    font-size: .7rem;
+    padding: .1rem .4rem;
+    border-radius: 4px;
+}
+.res-ok { background: var(--res-ok-bg); color: var(--green); }
+.res-err { background: var(--res-err-bg); color: var(--red); }
+.close-result {
+    background: none; border: none;
+    color: var(--text2); cursor: pointer;
+    font-size: .9rem;
+}
+.close-result:hover { color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>swiftDialog Builder</h1>
+    <span class="ver">v3.1.0</span>
+</div>
+
+<div class="wrap">
+    <form id="dialogForm" onsubmit="return false" autocomplete="off">
+
+        <!-- Common options, always visible -->
+        <div class="card-title">Essentials</div>
+        <div class="card">
+            <div class="grid">
+                {{range .Common}}
+                {{if eq .Type "select"}}
+                <div class="opt">
+                    <label class="lbl">{{.Label}} <code>--{{.Flag}}</code></label>
+                    <select data-flag="{{.Flag}}" data-type="select">
+                        <option value="">—</option>
+                        {{range .Values}}<option value="{{.}}">{{.}}</option>{{end}}
+                    </select>
+                </div>
+                {{else}}
+                <div class="opt">
+                    <label class="lbl">{{.Label}} <code>--{{.Flag}}</code></label>
+                    <input type="text" data-flag="{{.Flag}}" data-type="text" placeholder="{{.Desc}}">
+                </div>
+                {{end}}
+                {{end}}
+            </div>
+        </div>
+
+        <!-- Collapsible sections -->
+        {{range .Sections}}
+        <details class="section">
+            <summary>{{.Title}}<span class="badge"></span></summary>
+            <div class="section-body">
+                <div class="grid">
+                    {{range .Options}}
+                    {{if eq .Type "bool"}}
+                    <label class="opt-bool">
+                        <span class="lbl-text">{{.Label}}</span>
+                        <code>--{{.Flag}}</code>
+                        <input type="checkbox" data-flag="{{.Flag}}" data-type="bool">
+                        <span class="toggle"></span>
+                    </label>
+                    {{else if eq .Type "multi"}}
+                    <div class="opt-multi">
+                        <label class="lbl">{{.Label}} <code>--{{.Flag}}</code></label>
+                        <div class="multi-group" data-flag="{{.Flag}}">
+                            <div class="multi-entry">
+                                <input type="text" placeholder="{{.Desc}}">
+                                <button type="button" class="remove-btn" title="Remove">✕</button>
+                            </div>
+                            <button type="button" class="add-btn">+ Add another</button>
+                        </div>
+                    </div>
+                    {{else if eq .Type "select"}}
+                    <div class="opt">
+                        <label class="lbl">{{.Label}} <code>--{{.Flag}}</code></label>
+                        <select data-flag="{{.Flag}}" data-type="select">
+                            <option value="">—</option>
+                            {{range .Values}}<option value="{{.}}">{{.}}</option>{{end}}
+                        </select>
+                    </div>
+                    {{else if eq .Type "number"}}
+                    <div class="opt">
+                        <label class="lbl">{{.Label}} <code>--{{.Flag}}</code></label>
+                        <input type="number" data-flag="{{.Flag}}" data-type="number" placeholder="{{.Desc}}">
+                    </div>
+                    {{else}}
+                    <div class="opt">
+                        <label class="lbl">{{.Label}} <code>--{{.Flag}}</code></label>
+                        <input type="text" data-flag="{{.Flag}}" data-type="text" placeholder="{{.Desc}}">
+                    </div>
+                    {{end}}
+                    {{end}}
+                </div>
+            </div>
+        </details>
+        {{end}}
+
+    </form>
+</div>
+
+<div class="cmd-panel">
+    <div class="cmd-top">
+        <span class="cmd-label">Command</span>
+        <div class="cmd-actions">
+            <button type="button" id="clearBtn">Clear All</button>
+            <button type="button" id="copyBtn">Copy</button>
+            <button type="button" id="launchBtn">Launch</button>
+        </div>
+    </div>
+    <div class="cmd-body">
+        <pre id="commandPreview"><span class="cmd-bin">/usr/local/bin/dialog</span></pre>
+    </div>
+    <div id="resultArea" style="display:none"></div>
+</div>
+
+<script>
+function esc(s) {
+    var d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+}
+
+function shellQuote(s) {
+    if (/^[a-zA-Z0-9_.\/:@=,-]+$/.test(s)) return s;
+    return '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\$/g, '\\$').replace(/`/g, '\\`') + '"';
+}
+
+function buildArgs() {
+    var args = [];
+    document.querySelectorAll('[data-flag][data-type]').forEach(function(el) {
+        var flag = el.dataset.flag, type = el.dataset.type;
+        if (type === 'bool') {
+            if (el.checked) args.push('--' + flag);
+        } else if (el.value.trim()) {
+            args.push('--' + flag, el.value.trim());
+        }
+    });
+    document.querySelectorAll('.multi-group').forEach(function(group) {
+        var flag = group.dataset.flag;
+        group.querySelectorAll('input[type="text"]').forEach(function(input) {
+            if (input.value.trim()) args.push('--' + flag, input.value.trim());
+        });
+    });
+    return args;
+}
+
+function updateCommand() {
+    var args = buildArgs();
+    var el = document.getElementById('commandPreview');
+    if (args.length === 0) {
+        el.innerHTML = '<span class="cmd-bin">/usr/local/bin/dialog</span>';
+        return;
+    }
+    var html = '<span class="cmd-bin">/usr/local/bin/dialog</span>';
+    for (var i = 0; i < args.length; i++) {
+        if (args[i].startsWith('--')) {
+            html += ' \\\n  <span class="cmd-flag">' + esc(args[i]) + '</span>';
+            if (i + 1 < args.length && !args[i + 1].startsWith('--')) {
+                html += ' <span class="cmd-val">' + esc(shellQuote(args[i + 1])) + '</span>';
+                i++;
+            }
+        }
+    }
+    el.innerHTML = html;
+    updateBadges();
+}
+
+function updateBadges() {
+    document.querySelectorAll('details.section').forEach(function(section) {
+        var count = 0;
+        section.querySelectorAll('[data-flag][data-type]').forEach(function(el) {
+            if (el.dataset.type === 'bool') {
+                if (el.checked) count++;
+            } else if (el.value && el.value.trim()) {
+                count++;
+            }
+        });
+        section.querySelectorAll('.multi-group input[type="text"]').forEach(function(el) {
+            if (el.value && el.value.trim()) count++;
+        });
+        var badge = section.querySelector('.badge');
+        if (count > 0) {
+            badge.textContent = count;
+            badge.classList.add('visible');
+        } else {
+            badge.classList.remove('visible');
+        }
+    });
+}
+
+document.getElementById('dialogForm').addEventListener('input', updateCommand);
+document.getElementById('dialogForm').addEventListener('change', updateCommand);
+
+// Copy (textarea fallback for universal support)
+document.getElementById('copyBtn').addEventListener('click', function() {
+    var text = document.getElementById('commandPreview').textContent;
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    var btn = document.getElementById('copyBtn');
+    btn.textContent = 'Copied!';
+    setTimeout(function() { btn.textContent = 'Copy'; }, 1500);
+});
+
+// Clear
+document.getElementById('clearBtn').addEventListener('click', function() {
+    document.getElementById('dialogForm').reset();
+    document.querySelectorAll('.multi-group').forEach(function(group) {
+        var entries = group.querySelectorAll('.multi-entry');
+        for (var i = 1; i < entries.length; i++) entries[i].remove();
+        group.querySelector('input').value = '';
+    });
+    updateCommand();
+    document.getElementById('resultArea').style.display = 'none';
+});
+
+// Launch
+document.getElementById('launchBtn').addEventListener('click', function() {
+    var args = buildArgs();
+    var btn = document.getElementById('launchBtn');
+    btn.textContent = 'Running…';
+    btn.disabled = true;
+    fetch('/launch', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({args: args})
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(result) { showResult(result); })
+    .catch(function(e) { showResult({stderr: e.message, exitCode: -1}); })
+    .finally(function() { btn.textContent = 'Launch'; btn.disabled = false; });
+});
+
+function showResult(result) {
+    var el = document.getElementById('resultArea');
+    var ok = result.exitCode === 0;
+    var h = '<div class="res-header"><span class="res-code ' + (ok ? 'res-ok' : 'res-err') + '">Exit ' + result.exitCode + '</span>';
+    h += '<button class="close-result" onclick="this.closest(\'#resultArea\').style.display=\'none\'">✕</button></div>';
+    if (result.stdout) h += '\n' + esc(result.stdout);
+    if (result.stderr) h += '\n' + esc(result.stderr);
+    el.innerHTML = h;
+    el.style.display = 'block';
+}
+
+// Multi-field management
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('add-btn')) {
+        var group = e.target.closest('.multi-group');
+        var entry = group.querySelector('.multi-entry').cloneNode(true);
+        entry.querySelector('input').value = '';
+        group.insertBefore(entry, e.target);
+        updateCommand();
+    }
+    if (e.target.classList.contains('remove-btn')) {
+        var group = e.target.closest('.multi-group');
+        if (group.querySelectorAll('.multi-entry').length > 1) {
+            e.target.closest('.multi-entry').remove();
+            updateCommand();
+        }
+    }
+});
+</script>
+
+</body>
+</html>
